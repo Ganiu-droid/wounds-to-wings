@@ -20,7 +20,31 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<!-- Auth Container -->
+<div id="auth-box">
+  <h2>Sign Up</h2>
+  <form id="signup-form">
+    <input type="email" id="signup-email" placeholder="Email" required />
+    <input type="password" id="signup-password" placeholder="Password" required />
+    <input type="text" id="activation-code" placeholder="Activation Code" required />
+    <button type="submit">Create Account</button>
+  </form>
 
+  <h2>Log In</h2>
+  <form id="login-form">
+    <input type="email" id="login-email" placeholder="Email" required />
+    <input type="password" id="login-password" placeholder="Password" required />
+    <button type="submit">Log In</button>
+  </form>
+  <p id="status-msg"></p>
+</div>
+
+<!-- Protected Content (Hidden until logged in) -->
+<div id="protected-content" style="display: none;">
+  <h1>Welcome! You are logged in.</h1>
+  <button id="logout-btn">Log Out</button>
+</div>
+<!-- auth container ends here -->
   <!-- Toast / Message Box (No alert/confirm used) -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300"></div>
 
@@ -354,6 +378,76 @@
   </footer>
 
   <script>
+
+  const statusMsg = document.getElementById("status-msg");
+
+  // 1. Handle Sign Up with Activation Code
+  document.getElementById("signup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("signup-email").value;
+    const password = document.getElementById("signup-password").value;
+    const activation_code = document.getElementById("activation-code").value;
+
+    const res = await fetch("/.netlify/identity/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        password,
+        data: { activation_code } // Sent to identity-validate.js
+      })
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      statusMsg.textContent = "Success! Check your email to confirm your account.";
+    } else {
+      statusMsg.textContent = result.msg || "Sign-up failed.";
+    }
+  });
+
+  // 2. Handle Login
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
+
+    // Netlify Identity uses OAuth password grant for direct logins
+    const formData = new URLSearchParams();
+    formData.append("grant_type", "password");
+    formData.append("username", email);
+    formData.append("password", password);
+
+    const res = await fetch("/.netlify/identity/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: formData
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      localStorage.setItem("nf_token", result.access_token);
+      showProtectedContent();
+    } else {
+      statusMsg.textContent = result.error_description || "Invalid login credentials.";
+    }
+  });
+
+  // 3. Handle Logout & Session Check
+  function showProtectedContent() {
+    document.getElementById("auth-box").style.display = "none";
+    document.getElementById("protected-content").style.display = "block";
+  }
+
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    localStorage.removeItem("nf_token");
+    location.reload();
+  });
+
+  // Keep user logged in on page refresh
+  if (localStorage.getItem("nf_token")) {
+    showProtectedContent();
+  }
     // =========================================================
     // 1. CHAPTER SUMMARIES DATA (All 11 Chapters)
     // =========================================================

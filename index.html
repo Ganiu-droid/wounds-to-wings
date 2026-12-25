@@ -20,33 +20,84 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-<!-- Auth Container -->
-<div id="auth-box">
-  <h2>Sign Up</h2>
-  <form id="signup-form">
-    <input type="email" id="signup-email" placeholder="Email" required />
-    <input type="password" id="signup-password" placeholder="Password" required />
-    <input type="text" id="activation-code" placeholder="Activation Code" required />
-    <button type="submit">Create Account</button>
-  </form>
 
-  <h2>Log In</h2>
-  <form id="login-form">
-    <input type="email" id="login-email" placeholder="Email" required />
-    <input type="password" id="login-password" placeholder="Password" required />
-    <button type="submit">Log In</button>
-  </form>
-  <p id="status-msg"></p>
-</div>
-
-<!-- Protected Content (Hidden until logged in) -->
-<div id="protected-content" style="display: none;">
-  <h1>Welcome! You are logged in.</h1>
-  <button id="logout-btn">Log Out</button>
-</div>
-<!-- auth container ends here -->
   <!-- Toast / Message Box (No alert/confirm used) -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300"></div>
+
+  <!-- AUTH CONTAINER (Sign Up & Sign In Gate) -->
+  <div id="auth-box" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4 sm:p-6">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-800/30">
+      <!-- Brand Header -->
+      <div class="bg-gradient-to-r from-emerald-900 to-teal-800 p-6 text-center text-white relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold text-2xl shadow-md mb-3">
+          SS
+        </div>
+        <h2 class="text-xl font-extrabold tracking-tight">The Science Square Tutorials</h2>
+        <p class="text-xs text-emerald-200 mt-1">2027 JAMB UTME • <span class="text-amber-300 font-semibold">Wounds to Wings</span> CBT</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50">
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-3 text-sm font-bold text-emerald-800 border-b-2 border-emerald-700 bg-white transition">
+          Log In
+        </button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-emerald-800 transition">
+          Sign Up
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-7">
+        <!-- Status Message -->
+        <div id="status-msg" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold border"></div>
+
+        <!-- Log In Form -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+            <input type="email" id="login-email" placeholder="student@example.com" required
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition" />
+          </div>
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition touch-target">
+            Log In to CBT Portal →
+          </button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="space-y-4 hidden">
+          <div>
+            <label for="signup-email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+            <input type="email" id="signup-email" placeholder="student@example.com" required
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition" />
+          </div>
+          <div>
+            <label for="signup-password" class="block text-xs font-bold text-slate-700 mb-1.5">Create Password</label>
+            <input type="password" id="signup-password" placeholder="Minimum 6 characters" minlength="6" required
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition" />
+          </div>
+          <div>
+            <label for="activation-code" class="block text-xs font-bold text-slate-700 mb-1.5">Activation Code</label>
+            <input type="text" id="activation-code" placeholder="Enter your activation code" required
+              class="w-full px-4 py-3 rounded-xl border border-amber-300 bg-amber-50/40 text-sm font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" />
+            <p class="text-[11px] text-slate-500 mt-1.5">Need an activation code? Call/WhatsApp <a href="tel:08137450840" class="font-bold text-emerald-700 hover:underline">08137450840</a>.</p>
+          </div>
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow-md hover:shadow-lg transition touch-target">
+            Create Account & Activate
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- AUTH CONTAINER ENDS HERE -->
+
+  <!-- PROTECTED CONTENT (Hidden until logged in) -->
+  <div id="protected-content" class="hidden flex-col min-h-screen">
 
   <!-- Header -->
   <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-40">
@@ -69,6 +120,9 @@
         <button onclick="copyContact()" class="bg-emerald-800/80 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium transition">
           Copy
         </button>
+        <button id="logout-btn" class="bg-rose-600/90 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Log Out
+        </button>
       </div>
     </div>
 
@@ -80,6 +134,9 @@
         </button>
         <button id="nav-summaries" onclick="showView('summaries')" class="nav-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap transition">
           📖 Chapter Summaries (11)
+        </button>
+        <button id="nav-progress" onclick="showView('progress')" class="nav-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap transition">
+          📊 Progress Report
         </button>
         <button id="nav-quiz" onclick="openActiveQuizOrWarn()" class="nav-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap transition hidden">
           ⏱️ Active CBT Exam
@@ -341,6 +398,9 @@
           <button onclick="startQuiz(true)" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/20 transition">
             Retake Same Selection
           </button>
+          <button onclick="showView('progress')" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm border border-emerald-500 transition">
+            View Progress Report
+          </button>
         </div>
       </div>
 
@@ -356,6 +416,80 @@
         </div>
         <div id="review-list" class="space-y-4">
           <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PROGRESS REPORT & ATTEMPT HISTORY -->
+    <section id="view-progress" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Your Progress Report</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Track all your previously attempted quizzes and watch your JAMB readiness grow.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="showClearHistoryConfirm()" id="clear-history-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+            Clear History
+          </button>
+          <button onclick="showView('home')" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition">
+            + New Practice
+          </button>
+        </div>
+      </div>
+
+      <!-- In-page Clear History Confirmation -->
+      <div id="clear-history-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-sm text-rose-900">
+          <strong>Clear all quiz history?</strong> This will permanently remove your saved attempts on this device.
+        </div>
+        <div class="flex gap-2">
+          <button onclick="hideClearHistoryConfirm()" class="px-3.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-900 text-xs font-semibold hover:bg-rose-100">Cancel</button>
+          <button onclick="clearQuizHistory()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">Yes, Clear</button>
+        </div>
+      </div>
+
+      <!-- Overall Summary Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Total Attempts</div>
+          <div id="prog-total-attempts" class="text-2xl font-extrabold text-slate-900">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Average Score</div>
+          <div id="prog-avg-score" class="text-2xl font-extrabold text-emerald-700">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Best Score</div>
+          <div id="prog-best-score" class="text-2xl font-extrabold text-amber-600">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Questions Answered</div>
+          <div id="prog-total-qs" class="text-2xl font-extrabold text-slate-900">0</div>
+        </div>
+      </div>
+
+      <!-- Attempt History List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Previously Attempted Quizzes</h3>
+          <span class="text-xs text-slate-500" id="prog-user-label"></span>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Date & Time</th>
+                <th class="py-3 px-4 font-bold">Chapters</th>
+                <th class="py-3 px-4 font-bold">Mode</th>
+                <th class="py-3 px-4 font-bold">Score</th>
+                <th class="py-3 px-4 font-bold">Percentage</th>
+                <th class="py-3 px-4 font-bold">Time Taken</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -377,77 +511,108 @@
     </div>
   </footer>
 
+  </div>
+  <!-- PROTECTED CONTENT ENDS HERE -->
+
   <script>
+    // =========================================================
+    // 0. AUTHENTICATION LOGIC (Sign Up, Sign In, Activation Code)
+    // =========================================================
+    const AUTH_USERS_KEY = 'sst_wtw_users';
+    const AUTH_SESSION_KEY = 'sst_wtw_session';
+    // Add or change your approved activation codes here
+    const VALID_ACTIVATION_CODES = ['SST2027', 'SCIENCE2027', 'WTW2027'];
 
-  const statusMsg = document.getElementById("status-msg");
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+      document.getElementById('status-msg').classList.add('hidden');
 
-  // 1. Handle Sign Up with Activation Code
-  document.getElementById("signup-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("signup-email").value;
-    const password = document.getElementById("signup-password").value;
-    const activation_code = document.getElementById("activation-code").value;
-
-    const res = await fetch("/.netlify/identity/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email,
-        password,
-        data: { activation_code } // Sent to identity-validate.js
-      })
-    });
-
-    const result = await res.json();
-    if (res.ok) {
-      statusMsg.textContent = "Success! Check your email to confirm your account.";
-    } else {
-      statusMsg.textContent = result.msg || "Sign-up failed.";
+      document.getElementById('tab-login').className = isLogin
+        ? 'flex-1 py-3 text-sm font-bold text-emerald-800 border-b-2 border-emerald-700 bg-white transition'
+        : 'flex-1 py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-emerald-800 transition';
+      document.getElementById('tab-signup').className = !isLogin
+        ? 'flex-1 py-3 text-sm font-bold text-emerald-800 border-b-2 border-emerald-700 bg-white transition'
+        : 'flex-1 py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-emerald-800 transition';
     }
-  });
 
-  // 2. Handle Login
-  document.getElementById("login-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("login-email").value;
-    const password = document.getElementById("login-password").value;
-
-    // Netlify Identity uses OAuth password grant for direct logins
-    const formData = new URLSearchParams();
-    formData.append("grant_type", "password");
-    formData.append("username", email);
-    formData.append("password", password);
-
-    const res = await fetch("/.netlify/identity/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: formData
-    });
-
-    const result = await res.json();
-    if (res.ok) {
-      localStorage.setItem("nf_token", result.access_token);
-      showProtectedContent();
-    } else {
-      statusMsg.textContent = result.error_description || "Invalid login credentials.";
+    function setAuthStatus(msg, isError = false) {
+      const el = document.getElementById('status-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.className = isError
+        ? 'mb-4 p-3 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-800'
+        : 'mb-4 p-3 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800';
     }
-  });
 
-  // 3. Handle Logout & Session Check
-  function showProtectedContent() {
-    document.getElementById("auth-box").style.display = "none";
-    document.getElementById("protected-content").style.display = "block";
-  }
+    function showAppIfAuthenticated() {
+      const session = localStorage.getItem(AUTH_SESSION_KEY);
+      const authBox = document.getElementById('auth-box');
+      const protectedContent = document.getElementById('protected-content');
+      if (session) {
+        authBox.classList.add('hidden');
+        protectedContent.classList.remove('hidden');
+        protectedContent.classList.add('flex');
+      } else {
+        authBox.classList.remove('hidden');
+        protectedContent.classList.add('hidden');
+        protectedContent.classList.remove('flex');
+      }
+    }
 
-  document.getElementById("logout-btn").addEventListener("click", () => {
-    localStorage.removeItem("nf_token");
-    location.reload();
-  });
+    function setupAuthListeners() {
+      const signupForm = document.getElementById('signup-form');
+      const loginForm = document.getElementById('login-form');
+      const logoutBtn = document.getElementById('logout-btn');
 
-  // Keep user logged in on page refresh
-  if (localStorage.getItem("nf_token")) {
-    showProtectedContent();
-  }
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signup-email').value.trim().toLowerCase();
+        const password = document.getElementById('signup-password').value;
+        const code = document.getElementById('activation-code').value.trim().toUpperCase();
+
+        if (!VALID_ACTIVATION_CODES.includes(code)) {
+          setAuthStatus('Invalid activation code. Please contact 08137450840 for a valid code.', true);
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}');
+        if (users[email]) {
+          setAuthStatus('An account with this email already exists. Please log in.', true);
+          return;
+        }
+
+        users[email] = { password, code, createdAt: Date.now() };
+        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(AUTH_SESSION_KEY, email);
+        showToast('Account created and activated! Welcome to Science Square.');
+        showAppIfAuthenticated();
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        const users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}');
+
+        if (!users[email] || users[email].password !== password) {
+          setAuthStatus('Invalid email or password. Please try again or Sign Up.', true);
+          return;
+        }
+
+        localStorage.setItem(AUTH_SESSION_KEY, email);
+        showToast('Welcome back! You are logged in.');
+        showAppIfAuthenticated();
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        showToast('You have been logged out.');
+        showAppIfAuthenticated();
+      });
+    }
+
     // =========================================================
     // 1. CHAPTER SUMMARIES DATA (All 11 Chapters)
     // =========================================================
@@ -781,6 +946,8 @@
     // 4. INITIALIZATION
     // =========================================================
     function init() {
+      setupAuthListeners();
+      showAppIfAuthenticated();
       document.getElementById('total-q-badge').textContent = rawQuestions.length;
       renderChapterCheckboxes();
       renderSummaries();
@@ -806,10 +973,14 @@
     }
 
     function showView(viewName) {
-      ['home', 'summaries', 'quiz', 'results'].forEach(v => {
+      ['home', 'summaries', 'progress', 'quiz', 'results'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      if (viewName === 'progress') {
+        renderProgressReport();
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('border-amber-400', 'text-white', 'font-semibold');
@@ -1141,8 +1312,119 @@
       const secs = elapsedSeconds % 60;
       document.getElementById('stat-time').textContent = `${mins}m ${secs}s`;
 
+      // Save attempt to progress report
+      saveQuizAttempt({
+        date: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+        chapters: Array.from(selectedChapters).sort((a, b) => a - b),
+        mode: timingMode === 'jamb' ? 'JAMB Timed' : 'Untimed',
+        correct,
+        wrong,
+        unanswered,
+        total: activeQuestions.length,
+        percentage: pct,
+        timeTaken: `${mins}m ${secs}s`
+      });
+
       filterReview('all');
       showView('results');
+    }
+
+    // =========================================================
+    // 7. PROGRESS REPORT & ATTEMPT HISTORY (localStorage)
+    // =========================================================
+    function getHistoryKey() {
+      const email = localStorage.getItem(AUTH_SESSION_KEY) || 'guest';
+      return `sst_wtw_history_${email}`;
+    }
+
+    function getQuizHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(getHistoryKey()) || '[]');
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveQuizAttempt(attempt) {
+      const history = getQuizHistory();
+      history.unshift(attempt); // Most recent first
+      localStorage.setItem(getHistoryKey(), JSON.stringify(history));
+    }
+
+    function renderProgressReport() {
+      const history = getQuizHistory();
+      const email = localStorage.getItem(AUTH_SESSION_KEY) || '';
+      document.getElementById('prog-user-label').textContent = email ? `Student: ${email}` : '';
+
+      const totalAttempts = history.length;
+      const avgScore = totalAttempts
+        ? Math.round(history.reduce((sum, item) => sum + item.percentage, 0) / totalAttempts)
+        : 0;
+      const bestScore = totalAttempts
+        ? Math.max(...history.map(item => item.percentage))
+        : 0;
+      const totalQs = history.reduce((sum, item) => sum + (item.correct + item.wrong), 0);
+
+      document.getElementById('prog-total-attempts').textContent = totalAttempts;
+      document.getElementById('prog-avg-score').textContent = `${avgScore}%`;
+      document.getElementById('prog-best-score').textContent = `${bestScore}%`;
+      document.getElementById('prog-total-qs').textContent = totalQs;
+
+      const clearBtn = document.getElementById('clear-history-btn');
+      clearBtn.classList.toggle('hidden', totalAttempts === 0);
+
+      const tbody = document.getElementById('history-table-body');
+      if (totalAttempts === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 px-4 text-center text-slate-500 text-sm">
+              No quizzes attempted yet. Start a practice session to see your progress report here!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = history.map(item => {
+        const chLabel = item.chapters.length === 11
+          ? 'All Chapters (1–11)'
+          : `Ch. ${item.chapters.join(', ')}`;
+        const badgeCls = item.percentage >= 70
+          ? 'bg-emerald-100 text-emerald-800'
+          : item.percentage >= 50
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-rose-100 text-rose-800';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${item.date}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900 max-w-[200px] truncate" title="${chLabel}">${chLabel}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${item.mode}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-700 whitespace-nowrap font-medium">${item.correct} / ${item.total}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${item.percentage}%</span>
+            </td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${item.timeTaken}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function showClearHistoryConfirm() {
+      document.getElementById('clear-history-banner').classList.remove('hidden');
+    }
+
+    function hideClearHistoryConfirm() {
+      document.getElementById('clear-history-banner').classList.add('hidden');
+    }
+
+    function clearQuizHistory() {
+      localStorage.removeItem(getHistoryKey());
+      hideClearHistoryConfirm();
+      renderProgressReport();
+      showToast('Quiz history cleared.');
     }
 
     function filterReview(filterType) {

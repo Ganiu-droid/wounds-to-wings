@@ -520,94 +520,151 @@
     // =========================================================
     // 0. AUTHENTICATION LOGIC (Sign Up, Sign In, Activation Code)
     // =========================================================
-  const auth = new GoTrue({
-    APIUrl: `${window.location.origin}/.netlify/identity`,
-    setCookie: true,
-  });
+    const AUTH_SESSION_KEY = 'sst_wtw_session';
 
-  const authBox = document.getElementById("auth-box");
-  const protectedContent = document.getElementById("protected-content");
-  const statusMsg = document.getElementById("status-msg");
-  const signupForm = document.getElementById("signup-form");
-  const loginForm = document.getElementById("login-form");
-  const logoutBtn = document.getElementById("logout-btn");
+const auth = new GoTrue({
+  APIUrl: `${window.location.origin}/.netlify/identity`,
+  setCookie: true,
+});
 
-  function setStatus(message, isError = false) {
-    if (!statusMsg) return;
-    statusMsg.textContent = message;
-    statusMsg.style.color = isError ? "#dc2626" : "#059669";
+function notify(message) {
+  if (typeof showToast === 'function') {
+    showToast(message);
   }
+}
 
-  function showApp(user) {
-    if (authBox) authBox.style.display = "none";
-    if (protectedContent) protectedContent.style.display = "block";
-    if (user && user.email) {
-      localStorage.setItem("sst_current_user", user.email);
-    }
+function refreshUserAppData(email) {
+  // Optional hooks: call whichever functions your History / Progress Report uses
+  if (typeof renderChapterMastery === 'function') renderChapterMastery(email);
+  if (typeof renderProgressReport === 'function') renderProgressReport(email);
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('login-form')?.classList.toggle('hidden', !isLogin);
+  document.getElementById('signup-form')?.classList.toggle('hidden', isLogin);
+  document.getElementById('status-msg')?.classList.add('hidden');
+
+  const tabLogin = document.getElementById('tab-login');
+  const tabSignup = document.getElementById('tab-signup');
+  if (tabLogin) {
+    tabLogin.className = isLogin
+      ? 'flex-1 py-3 text-sm font-bold text-emerald-800 border-b-2 border-emerald-700 bg-white transition'
+      : 'flex-1 py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-emerald-800 transition';
   }
-
-  function showAuth() {
-    if (authBox) authBox.style.display = "block"; // match your CSS display value
-    if (protectedContent) protectedContent.style.display = "none";
-    localStorage.removeItem("sst_current_user");
+  if (tabSignup) {
+    tabSignup.className = !isLogin
+      ? 'flex-1 py-3 text-sm font-bold text-emerald-800 border-b-2 border-emerald-700 bg-white transition'
+      : 'flex-1 py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-emerald-800 transition';
   }
+}
 
-  const existingUser = auth.currentUser();
-  if (existingUser) {
-    existingUser.jwt().then(() => showApp(existingUser)).catch(() => showAuth());
+function setAuthStatus(msg, isError = false) {
+  const el = document.getElementById('status-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  el.className = isError
+    ? 'mb-4 p-3 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-800'
+    : 'mb-4 p-3 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800';
+}
+
+function showAppIfAuthenticated(user = auth.currentUser()) {
+  const authBox = document.getElementById('auth-box');
+  const protectedContent = document.getElementById('protected-content');
+
+  if (user && user.email) {
+    const email = user.email.trim().toLowerCase();
+    localStorage.setItem(AUTH_SESSION_KEY, email);
+    authBox?.classList.add('hidden');
+    protectedContent?.classList.remove('hidden');
+    protectedContent?.classList.add('flex');
+    refreshUserAppData(email);
   } else {
-    showAuth();
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    authBox?.classList.remove('hidden');
+    protectedContent?.classList.add('hidden');
+    protectedContent?.classList.remove('flex');
   }
+}
 
-  signupForm?.addEventListener("submit", async (e) => {
+function setupAuthListeners() {
+  const signupForm = document.getElementById('signup-form');
+  const loginForm = document.getElementById('login-form');
+  const logoutBtn = document.getElementById('logout-btn');
+
+  signupForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById("signup-email").value.trim();
-    const password = document.getElementById("signup-password").value;
-    const activationCode = document.getElementById("activation-code").value.trim();
+    const email = document.getElementById('signup-email').value.trim().toLowerCase();
+    const password = document.getElementById('signup-password').value;
+    const code = document.getElementById('activation-code').value.trim().toUpperCase();
 
-    setStatus("Verifying activation code with server...");
+    setAuthStatus('Verifying activation code with server...');
+
     try {
-      await auth.signup(email, password, { activation_code: activationCode });
-      setStatus("Account created! Check your email to confirm, or log in.");
+      await auth.signup(email, password, { activation_code: code });
       signupForm.reset();
+      switchAuthTab('login');
+      setAuthStatus(
+        'Account created! Confirm your email if required, then log in.',
+        false
+      );
+      notify('Account created! Check your email or sign in.');
     } catch (err) {
       const msg =
         err?.json?.msg ||
         err?.json?.error_description ||
         err?.message ||
-        "Sign up failed. Check your activation code.";
-      setStatus(msg, true);
+        'Invalid activation code. Please contact 08137450840 for a valid code.';
+      setAuthStatus(msg, true);
     }
   });
 
-  loginForm?.addEventListener("submit", async (e) => {
+  loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById("login-email").value.trim();
-    const password = document.getElementById("login-password").value;
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const password = document.getElementById('login-password').value;
 
-    setStatus("Signing you in...");
+    setAuthStatus('Signing you in...');
+
     try {
       const user = await auth.login(email, password, true);
-      setStatus("Welcome back!");
       loginForm.reset();
-      showApp(user);
+      notify('Welcome back! You are logged in.');
+      showAppIfAuthenticated(user);
     } catch (err) {
       const msg =
         err?.json?.error_description ||
         err?.message ||
-        "Invalid email or password.";
-      setStatus(msg, true);
+        'Invalid email or password. Please try again or Sign Up.';
+      setAuthStatus(msg, true);
     }
   });
 
-  logoutBtn?.addEventListener("click", async () => {
+  logoutBtn?.addEventListener('click', async () => {
     const user = auth.currentUser();
     if (user) {
-      try { await user.logout(); } catch (err) { console.error(err); }
+      try {
+        await user.logout();
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
     }
-    showAuth();
-    setStatus("You have been logged out.");
+    notify('You have been logged out.');
+    showAppIfAuthenticated(null);
   });
+
+  // Restore existing Netlify Identity session on load
+  const existingUser = auth.currentUser();
+  if (existingUser) {
+    existingUser
+      .jwt()
+      .then(() => showAppIfAuthenticated(existingUser))
+      .catch(() => showAppIfAuthenticated(null));
+  } else {
+    showAppIfAuthenticated(null);
+  }
+}
     // const AUTH_USERS_KEY = 'sst_wtw_users';
     // const AUTH_SESSION_KEY = 'sst_wtw_session';
     // // Add or change your approved activation codes here

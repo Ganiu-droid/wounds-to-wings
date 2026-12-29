@@ -1,0 +1,6 @@
+{
+  "name": "Wounds to Wings | Science Square CBT",
+  "description": "Secured JAMB UTME CBT practice app for Wounds to Wings by The Science Square Tutorials, featuring student sign-in, single-use WhatsApp activation codes, chapter summaries, 154 objective questions, and cloud-synced progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
